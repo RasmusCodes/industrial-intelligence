@@ -59,6 +59,7 @@ def main(argv=None) -> int:
     p.add_argument("--period", default="all")
     p = sub.add_parser("export-dashboard")
     p.add_argument("outdir", nargs="?", default=None)
+    p.add_argument("--no-repo-copy", action="store_true", help="do not write out/live_forecasts.csv")
     sub.add_parser("sources")
     p = sub.add_parser("verify-mapping")
     args = ap.parse_args(argv)
@@ -85,7 +86,7 @@ def main(argv=None) -> int:
     elif args.cmd == "backtest":
         _call("indintel.backtest", "main", args.period)
     elif args.cmd == "export-dashboard":
-        _call("indintel.export", "main", args.outdir)
+        _call("indintel.export", "main", args.outdir, not args.no_repo_copy)
     elif args.cmd == "verify-mapping":
         return _call("indintel.mapping", "verify_cli")
     print(f"done in {time.time() - t0:.0f}s")

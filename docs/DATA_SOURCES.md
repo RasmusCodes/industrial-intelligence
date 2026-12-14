@@ -38,8 +38,10 @@ The full registry (status, point-in-time treatment, content, terms) is generated
 * **ALFRED** returns at most 12 vintages per request and silently drops the rest; the connector batches by 12
   and fails loudly if a response has fewer columns than requested.
 * **UN Comtrade.** The anonymous preview API allows one period per call and has a quota. After about 110 calls
-  it answered HTTP 403; the pipeline stops rather than working around it, so US series end in November 2023
-  and the Japan and Korea series are empty. The cache lets a later run resume where it stopped.
+  it answered HTTP 403; the pipeline stops rather than working around it, so in the study's run (23 November
+  2026) the US series ended in November 2023 and the Japan and Korea series were empty. Later runs resume where
+  the quota stopped them: on 13 December 2026 the US series reach August 2026 and Japan's chip-tool exports
+  July 2023, and Korea's chip-tool imports are still empty.
 * **BLS API and ERCOT:** robots.txt disallows them; the same PPI series come from ALFRED. **Berkeley Lab
   queue data:** bot challenge. **PJM:** API key. **SPP:** active requests only (survivorship), so not used.
 * **Satellite data** (NASA Black Marble night lights, Sentinel-5P): free but behind Earthdata or Copernicus
@@ -60,4 +62,5 @@ The full registry (status, point-in-time treatment, content, terms) is generated
 ```
 python -m indintel fetch all          # every connector (cached; API data refresh daily or weekly)
 python scripts/run_all.py             # rebuild datasets, backtests, docs bundle from the cache
+python scripts/weekly_update.py --stage DIR   # weekly: new data and the dashboard's live parts only
 ```

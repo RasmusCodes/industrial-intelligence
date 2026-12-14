@@ -65,6 +65,22 @@ def test_headline_edge_cases():
              "CORAL GABLES, FL (February 27, 2025) — MasTec, Inc. (NYSE: MTZ) today announced results."]
     assert sr.headline(paras, "MasTec, Inc.") == ("MasTec Announces Fourth Quarter and Annual 2024 Financial Results "
                                                   "With Record Backlog and Provides Initial 2025 Guidance")
+    # a long headline whose last line is a short tail; a following section title is not part of it
+    paras = ["KLA Corporation Announces Increase in", "Quarterly Dividend Level to $1.45 per",
+             "share and $2 billion Increase in Total", "Share Repurchase Authorization", "•",
+             "MILPITAS, Calif., Sept. 5, 2023 /PRNewswire/ — KLA Corporation is announcing an increase."]
+    assert sr.headline(paras, "KLA Corp") == ("KLA Corporation Announces Increase in Quarterly Dividend Level to $1.45 "
+                                              "per share and $2 billion Increase in Total Share Repurchase Authorization")
+    paras = ["Vertiv Reports Strong Third Quarter 2026 with Net Sales Growth of 61%; Raises Full Year 2026 Guidance "
+             "Across All Key Metrics", "Third Quarter 2026 Results", "COLUMBUS, Ohio, Oct. 28, 2026 /PRNewswire/ — "
+             "Vertiv Holdings Co (NYSE: VRT) today reported results."]
+    assert sr.headline(paras, "Vertiv Holdings Co").endswith("Across All Key Metrics")
+    paras = ["Vertiv Reports Strong Fourth Quarter with Organic Orders Growth of 252% (Adjusted Diluted EPS +37%)",
+             "Fourth Quarter 2025", "COLUMBUS, Ohio — Vertiv Holdings Co (NYSE: VRT) today reported results."]
+    assert sr.headline(paras, "Vertiv Holdings Co").endswith("(Adjusted Diluted EPS +37%)")
+    paras = ["United Rentals to Present at the Citi 2025 Global Industrial Tech and Mobility", "Conference",
+             "STAMFORD, Conn. — United Rentals, Inc. (NYSE: URI) today announced that it will present."]
+    assert sr.headline(paras, "United Rentals, Inc.", "URI").endswith("Mobility Conference")
     # double dateline, no headline line in the document
     assert sr.strip_dateline("FREMONT, Calif. -- (PRNewswire) – November 5, 2026 — Lam Research Corporation said.") \
         == "Lam Research Corporation said."

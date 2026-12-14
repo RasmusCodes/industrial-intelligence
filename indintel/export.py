@@ -304,7 +304,9 @@ def index_json(ctx: dict) -> dict:
                    "meta": json.loads((OUT / "backtest_meta.json").read_text()) if (OUT / "backtest_meta.json").exists() else {}})
 
 
-def main(outdir: str | None = None) -> None:
+def main(outdir: str | None = None, repo_copy: bool = True) -> None:
+    """Write the dashboard bundle to `outdir` (default: the website's app folder). `repo_copy` also writes
+    out/live_forecasts.csv; the weekly update turns it off so the repository's working tree stays clean."""
     out = Path(outdir) if outdir else DEFAULT_OUT
     out.mkdir(parents=True, exist_ok=True)
     ctx = build_context()
@@ -322,6 +324,7 @@ def main(outdir: str | None = None) -> None:
                          "yhat_bayes": q["yhat_bayes"], "lo80": q["lo"], "hi80": q["hi"], "yhat_ar": q["yhat_ar"],
                          "rev_year_ago": q["rev_year_ago"],
                          "rev_hat": q["rev_year_ago"] * math.exp(q["yhat_bayes"]) if q["rev_year_ago"] and np.isfinite(q["yhat_bayes"]) else None})
-    pd.DataFrame(rows).to_csv(OUT / "live_forecasts.csv", index=False)
+    if repo_copy:
+        pd.DataFrame(rows).to_csv(OUT / "live_forecasts.csv", index=False)
     size = sum(p.stat().st_size for p in out.glob("*.json"))
     print(f"  dashboard bundle: {len(list(out.glob('*.json')))} files, {size / 1e6:.1f} MB -> {out}", flush=True)

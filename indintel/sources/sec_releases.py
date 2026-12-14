@@ -102,7 +102,7 @@ def paragraphs(raw: bytes | str, lines: bool = False) -> list[str]:
 _MONTHS = (r"(?i:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sept?(?:ember)?|"
            r"oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\.?")
 PHONE = re.compile(r"\(?\b\d{3}\)?[-. ‑]\d{3}[-. ‑]\d{4}\b|\+\d{1,3}[\s-]?\(?\d[\d\s().-]{6,}\d")
-EMAIL = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
+EMAIL = re.compile(r"(?<![\w.+-])[\w.+-]{1,64}@[\w-]{1,63}(?:\.[\w-]{1,63})+")   # bounded: no quadratic backtracking
 _BOILER = re.compile(
     r"^(?:exhibit\b|ex-?\s?\d|securities and exchange commission|united states securities|washington,? d\.?\s?c|"
     r"form 8-k|current report|pursuant to|(?:for )?immediate release|news release|press release|news\b|media release|"
@@ -154,8 +154,9 @@ _CONNECT = re.compile(r"(?:\b(?:and|or|the|of|for|in|with|to|at|on|by|from|a|an|
                       r"amid|per|about|than|via|through|including|between|against|towards?|within|across|following|"
                       r"announces?|reports?|declares?|completes?)|[,&:–—-])\s*$", re.I)
 _COMPLETE = re.compile(r"\b(?:results|dividend|notes|offering|agreement|acquisition|guidance|directors|officer|board|"
-                       r"company|inc\.?|corporation|year|quarter|conference|meeting|program)\s*$", re.I)
-_SECTION = re.compile(r"\bhighlights?\b|^(?:overview|outlook|summary|about)\b", re.I)
+                       r"company|inc\.?|corporation|year|quarter|conference|meeting|program)\s*$|[)%]\s*$", re.I)
+_SECTION = re.compile(r"\bhighlights?\b|^(?:overview|outlook|summary|about)\b|"
+                      r"^(?:(?:first|second|third|fourth)\s+quarter|full[- ]year|fiscal(?:\s+year)?)\b[\w\s-]*\d{4}$", re.I)
 _NOT_KPI = re.compile(r"amortiz|intangible|purchase accounting", re.I)
 _DATELINE = re.compile(
     rf"^(?:[A-Z][A-Za-z.'’]*(?:[ -][A-Z][A-Za-z.'’]*){{0,3}}(?:,\s*[A-Z][A-Za-z.'’ ]{{1,25}}){{0,3}},?\s*)?"
@@ -230,7 +231,9 @@ def _merged(paras: list[str], i: int) -> str:
         words = len(n.split())
         short_c = len(c.split()) <= 10          # a long first line is a whole headline; what follows is a sub-headline
         if (joins or _CONNECT.search(c) or (c.isupper() and n.isupper() and words <= 5)
-                or ((words <= 2 or (short_c and words <= 12 and len(n) <= 120)) and _styled(c) and _styled(n)
+                or ((words <= 2 or (words <= 4 and not _COMPLETE.search(n))
+                     or (short_c and words <= 12 and len(n) <= 120))
+                    and _styled(c) and _styled(n)
                     and n[:1].isupper() and not n.endswith(".") and not _COMPLETE.search(c)
                     and not _SECTION.search(n))):
             c, j = f"{c} {n}", j + 1

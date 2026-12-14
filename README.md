@@ -9,6 +9,11 @@ company reports them better than the company's own history does.
 **Interactive dashboard:** <https://rasmuscodes.github.io/apps/industrial-intelligence/> ·
 **Write-up:** <https://rasmuscodes.github.io/projects/industrial-intelligence/>
 
+**Status:** complete. The tests and results below are fixed as run on 23 November 2026; re-running the pipeline
+on the data cached at the time reproduced every table, figure and document exactly (checked 9 December 2026).
+The dashboard's data, forecasts and timeline refresh weekly (`scripts/weekly_update.py`); the study's results
+do not change with them.
+
 <!-- RESULTS-START -->
 ## Results in brief
 
@@ -101,7 +106,20 @@ python -m indintel verify-mapping            # every profile quote against the f
 
 `python scripts/run_all.py` rebuilds from the raw cache without network access. The returns step runs only
 when `INDINTEL_CRSP_DIR` points at a local CRSP extract. `python -m indintel export-dashboard <dir>` writes the
-dashboard data to another folder.
+dashboard data to another folder (`run_all.py --export-dir <dir>` likewise).
+
+Weekly refresh of the dashboard's live parts (new data, financials, indicator charts, forecasts, timeline):
+
+```
+python scripts/weekly_update.py --stage <dir>   # download, rebuild the live steps, stage and check the bundle
+```
+
+The study (walk-forward backtests, returns tests, company mapping) is not recomputed. The staged bundle must leave
+the study's results byte-equal to the published bundle, date today's data and carry no phone numbers or e-mail
+addresses; otherwise the script exits 2 and nothing should be published. `scripts/weekly_update.ps1` runs it as a
+Windows scheduled task and, when the website folder sits next to the repository, hands the bundle to the site's
+publisher. Downloads extend and revise the cached data, so after a refresh a full re-run no longer reproduces the
+study's numbers exactly (the trade series in particular are longer than when the study ran).
 
 ## Licence
 
